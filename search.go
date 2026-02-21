@@ -192,8 +192,19 @@ func buildFuzzyMatchString(target string, indexes []int) string {
 	return builder.String()
 }
 
-// Original method from github.com/lithammer/fuzzysearch/fuzzy/fuzzy.go
-// modified to include match indexes for formatting
+func queueComparator(one, two *Queue) int {
+	if one.matchRank != -1 && two.matchRank == -1 {
+		return -1
+	} else if one.matchRank == -1 && two.matchRank != -1 {
+		return 1
+	}
+	return cmp.Compare(one.matchRank, two.matchRank)
+}
+
+// Credit for the original `rank` code goes to by Peter Lithammer
+// https://github.com/lithammer/fuzzysearch
+//
+// It was modified to include match indexes for formatting
 func rankWithIndexes(src, tar string) ([]int, int) {
 	source := strings.ToLower(src)
 	target := strings.ToLower(tar)
@@ -237,11 +248,3 @@ Outer:
 	return nums, runeDiff
 }
 
-func queueComparator(one, two *Queue) int {
-	if one.matchRank != -1 && two.matchRank == -1 {
-		return -1
-	} else if one.matchRank == -1 && two.matchRank != -1 {
-		return 1
-	}
-	return cmp.Compare(one.matchRank, two.matchRank)
-}
